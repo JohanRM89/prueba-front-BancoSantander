@@ -1,0 +1,313 @@
+<div class="min-h-screen bg-base-200">
+  <div class="navbar bg-base-100 shadow-lg">
+    <div class="flex-1">
+      <h1 class="text-xl font-bold">Sistema de Tarjetas</h1>
+    </div>
+    <div class="flex-none">
+      <button class="btn btn-ghost" (click)="logout()">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <div class="container mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold">Clientes Registrados</h2>
+      <button class="btn btn-primary" (click)="openAddClientModal()">Agregar Cliente</button>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow">
+      <table class="table w-full">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Fecha Registro</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (client of clients; track $index) {
+          <tr>
+            <td class="font-semibold">{{ client.name }}</td>
+            <td>{{ client.username }}</td>
+            <td>{{ client.createdAt | date : 'short' }}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" (click)="openCardModal(client)">
+                Nueva Tarjeta
+              </button>
+            </td>
+          </tr>
+
+          } @if (!clients.length) {
+          <tr>
+            <td colspan="5" class="text-center py-8 text-gray-500">No hay clientes registrados</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Vista de las tarjetas -->
+
+    @if (cards.length) {
+    <div class="mt-8">
+      <h3 class="text-xl font-bold mb-4">Tarjetas Registradas</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (card of cards; track $index) {
+        <div class="card bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-xl">
+          <div class="card-body">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm opacity-80">
+                  {{ card.productId === '123456' ? 'DÉBITO' : 'CRÉDITO' }}
+                </p>
+                <h4 class="card-title text-lg">{{ card.cardHolder }}</h4>
+              </div>
+              <div
+                class="badge"
+                [ngClass]="
+                  card.isBlocked ? 'badge-error' : card.isActive ? 'badge-success' : 'badge-warning'
+                "
+              >
+                {{ card.isBlocked ? 'BLOQUEADA' : card.isActive ? 'ACTIVA' : 'INACTIVA' }}
+              </div>
+            </div>
+
+            <p class="text-lg font-mono mt-2">**** **** **** {{ card.cardNumber.slice(-4) }}</p>
+            <div class="flex justify-between text-sm mt-2">
+              <span>{{ card.expirationDate }}</span>
+              <span>CVV: ***</span>
+            </div>
+
+            <div class="mt-4">
+              @if (card.productId === "654321" ) {
+              <div class="flex justify-between text-sm">
+                <span>Límite:</span>
+                <span class="font-bold">\${{ card.balance.toLocaleString() }}</span>
+              </div>
+              }@else {
+              <div class="flex justify-between text-sm">
+                <span>Saldo:</span>
+                <span class="font-bold">\${{ card.balance.toLocaleString() }}</span>
+              </div>
+              }
+            </div>
+
+            <div class="card-actions justify-end mt-4">
+              <button
+                class="btn btn-sm"
+                [ngClass]="card.isBlocked ? 'btn-success' : 'btn-error'"
+                (click)="toggleBlockCard(card._id)"
+              >
+                {{ card.isBlocked ? 'Desbloquear' : 'Bloquear' }}
+              </button>
+              <button class="btn btn-sm btn-warning" (click)="toggleActiveCard(card._id)">
+                {{ card.isActive ? 'Desactivar' : 'Activar' }}
+              </button>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+
+    }
+  </div>
+
+  <!-- Modal para agregar cliente -->
+  <div class="modal" [ngClass]="{ 'modal-open': showAddClientModal }">
+    <div class="modal-box">
+      <h3 class="font-bold text-lg mb-4">Agregar Nuevo Cliente</h3>
+
+      <form (ngSubmit)="addClient()" #clientForm="ngForm">
+        <div class="form-control w-full">
+          <label class="label">
+            <span class="label-text">Nombre Completo</span>
+          </label>
+          <input
+            type="text"
+            class="input input-bordered w-full"
+            [(ngModel)]="newClient.name"
+            name="name"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full mt-4">
+          <label class="label">
+            <span class="label-text">Usuario</span>
+          </label>
+          <input
+            type="text"
+            class="input input-bordered w-full"
+            [(ngModel)]="newClient.username"
+            name="username"
+            required
+          />
+        </div>
+
+        <div class="form-control w-full mt-4">
+          <label class="label">
+            <span class="label-text">Contraseña</span>
+          </label>
+          <input
+            type="password"
+            class="input input-bordered w-full"
+            [(ngModel)]="newClient.password"
+            name="password"
+            required
+          />
+        </div>
+
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost" (click)="closeAddClientModal()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="!clientForm.form.valid">
+            Agregar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Agregar una nueva tarjeta  -->
+  <div class="modal" [ngClass]="{ 'modal-open': showAddCardModal }">
+    <div class="modal-box max-w-2xl">
+      <h3 class="font-bold text-lg mb-4">Nueva Tarjeta para {{ selectedClient?.name }}</h3>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Card Form -->
+        <div>
+          <form (ngSubmit)="addCard()" #cardForm="ngForm">
+            <div class="form-control w-full">
+              <label class="label">
+                <span class="label-text">Tipo de Tarjeta</span>
+              </label>
+              <select
+                class="select select-bordered w-full"
+                [(ngModel)]="newCard.cardType"
+                name="cardType"
+                required
+                (change)="updateCardPreview()"
+              >
+                <option value="">Seleccionar tipo</option>
+                <option value="credit">Tarjeta de Crédito</option>
+                <option value="debit">Tarjeta de Débito</option>
+              </select>
+            </div>
+
+            <div class="form-control w-full mt-4">
+              <label class="label">
+                <span class="label-text">Nombre en la Tarjeta</span>
+              </label>
+              <input
+                type="text"
+                class="input input-bordered w-full"
+                [(ngModel)]="newCard.cardHolderName"
+                name="cardHolderName"
+                required
+                (input)="updateCardPreview()"
+                [disabled]="true"
+              />
+            </div>
+
+            <div class="form-control w-full mt-4">
+              <label class="label">
+                <span class="label-text">Número de Tarjeta</span>
+              </label>
+              <input
+                type="text"
+                class="input input-bordered w-full"
+                [(ngModel)]="newCard.cardNumber"
+                name="cardNumber"
+                placeholder="0000 0000 0000 0000"
+                maxlength="19"
+                required
+                [disabled]="true"
+                (input)="formatCardNumber($event); updateCardPreview()"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-4">
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text">CVV</span>
+                </label>
+                <input
+                  type="text"
+                  class="input input-bordered"
+                  [(ngModel)]="newCard.cvv"
+                  name="cvv"
+                  placeholder="000"
+                  maxlength="3"
+                  required
+                />
+              </div>
+            </div>
+            @if(newCard.cardType === 'credit'){
+            <div class="form-control w-full mt-4">
+              <label class="label">
+                <span class="label-text">Límite de Crédito</span>
+              </label>
+              <input
+                type="number"
+                class="input input-bordered w-full"
+                [(ngModel)]="newCard.creditLimit"
+                name="creditLimit"
+                min="0"
+              />
+            </div>
+            }
+
+            <div class="modal-action">
+              <button type="button" class="btn btn-ghost" (click)="closeAddCardModal()">
+                Cancelar
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="!cardForm.form.valid">
+                Crear Tarjeta
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Vista previa -->
+        <div>
+          <h4 class="font-semibold mb-4">Vista Previa</h4>
+          <div
+            class="card bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-xl w-full aspect-[1.6/1]"
+          >
+            <div class="card-body p-6">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs opacity-80">
+                    {{
+                      newCard.cardType === 'credit'
+                        ? 'CRÉDITO'
+                        : newCard.cardType === 'debit'
+                        ? 'DÉBITO'
+                        : 'TARJETA'
+                    }}
+                  </p>
+                </div>
+                <div class="text-xs">Banco Santander</div>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-center">
+                <p class="text-lg font-mono tracking-wider">
+                  {{ formatCardNumberPreview(newCard.cardNumber) || '**** **** **** ****' }}
+                </p>
+              </div>
+
+              <div class="flex justify-between items-end text-sm">
+                <div>
+                  <p class="text-xs opacity-80">NOMBRE</p>
+                  <p class="font-semibold">{{ newCard.cardHolderName || 'NOMBRE APELLIDO' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

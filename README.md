@@ -1,59 +1,41 @@
-# PruebaFrontSantander
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.2.
+## Prueba Front Banco Santander 
 
-## Development server
+Esta prueba fue realizada con las siguientes  tecnologias :
 
-To start a local development server, run:
+   1. Angular 20.2.2 
+   2. Node js  24.3.0
+   3. tailwindcss 4.1.13
+   4. daisyui 5.1.8
+   5. sweetalert2 11.23.0
 
-```bash
-ng serve
-```
+Tener en cuenta para la ejecución del proyecto las versiones anterior mente mencionadas.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-## Code scaffolding
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
 
-```bash
-ng generate component component-name
-```
+## Instalación
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Instalar el proyecto con el siguiente comando y teniendo en cuenta las versiones anterior mente mencionadas
 
 ```bash
-ng generate --help
+  npm i 
 ```
 
-## Building
-
-To build the project run:
+Una vez realizada la instalación se debe correr el proyecto con el siguiente comando 
 
 ```bash
-ng build
+  ng serve 
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+y usar el puerto dado por la maquina local 
+## Autor 
 
-## Running unit tests
+- [@JohanRM89](https://github.com/JohanRM89)
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
 
-```bash
-ng test
-```
 
-## Running end-to-end tests
+## Soporte
 
-For end-to-end (e2e) testing, run:
+Enviar a mi correo personal cualquier duda johan-rm89@hotmail.com
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
